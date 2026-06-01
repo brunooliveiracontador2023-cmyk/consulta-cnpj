@@ -184,10 +184,16 @@ h1 {
   line-height: 1.5;
 }
 
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+
 .official-link {
   display: inline-flex;
   width: fit-content;
-  margin-top: 14px;
   padding: 11px 15px;
   border: 1px solid rgba(184, 137, 45, 0.45);
   border-radius: 8px;
@@ -221,6 +227,13 @@ h1 {
   padding: 15px;
 }
 
+.info-card-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .info-card span {
   color: var(--gold);
   font-size: 0.75rem;
@@ -233,6 +246,40 @@ h1 {
   color: var(--charcoal);
   font-size: 1rem;
   line-height: 1.35;
+}
+
+.copy-icon-button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  border-radius: 6px;
+  color: #8b611f;
+  background: rgba(240, 214, 156, 0.18);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.copy-icon-button:hover {
+  border-color: var(--gold);
+  background: rgba(240, 214, 156, 0.42);
+}
+
+.socios-card {
+  grid-column: span 2;
+}
+
+.socios-list {
+  display: grid;
+  gap: 7px;
+}
+
+.socios-list strong + strong {
+  padding-top: 7px;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
 }
 
 .result-block {
@@ -281,6 +328,10 @@ h1 {
 
   .search-row button {
     width: 100%;
+  }
+
+  .socios-card {
+    grid-column: span 1;
   }
 
   .results-panel {

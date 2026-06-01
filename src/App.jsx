@@ -71,6 +71,10 @@ export default function App() {
     est?.atividades_secundarias ||
     [];
   const inscricoes = est?.inscricoes_estaduais || [];
+  const socios = [
+    ...(brasil?.qsa || []).map((socio) => socio.nome_socio || socio.nome),
+    ...(dados?.cnpjWs?.socios || []).map((socio) => socio.nome),
+  ].filter((nome, index, lista) => nome && lista.indexOf(nome) === index);
   const situacaoCadastral = brasil?.descricao_situacao_cadastral || est?.situacao_cadastral;
   const dataSituacaoCadastral = brasil?.data_situacao_cadastral || est?.data_situacao_cadastral;
   const situacaoFontePublica = dataSituacaoCadastral
@@ -126,9 +130,11 @@ export default function App() {
             <p className="source-note">
               A situação abaixo vem de bases públicas que podem ter defasagem. A conferência oficial deve ser feita no comprovante da Receita Federal.
             </p>
-            <a className="official-link" href={receitaFederalUrl} target="_blank" rel="noreferrer">
-              Conferir na Receita Federal
-            </a>
+            <div className="results-actions">
+              <a className="official-link" href={receitaFederalUrl} target="_blank" rel="noreferrer">
+                Conferir na Receita Federal
+              </a>
+            </div>
           </div>
 
           <div className="info-grid">
@@ -142,6 +148,7 @@ export default function App() {
             <Info titulo="UF" valor={texto(brasil?.uf || est?.estado?.sigla)} />
             <Info titulo="Telefone" valor={texto(brasil?.ddd_telefone_1 || est?.telefone1)} />
             <Info titulo="E-mail" valor={texto(brasil?.email || est?.email)} />
+            <SociosInfo socios={socios} onCopyError={() => setErro("Não foi possível copiar as informações.")} />
           </div>
 
           <ResultBlock titulo="Endereço">
@@ -191,9 +198,54 @@ export default function App() {
 function Info({ titulo, valor }) {
   return (
     <div className="info-card">
-      <span>{titulo}</span>
+      <div className="info-card-heading">
+        <span>{titulo}</span>
+        <CopyButton valor={valor} />
+      </div>
       <strong>{valor}</strong>
     </div>
+  );
+}
+
+function SociosInfo({ socios, onCopyError }) {
+  const valor = socios.length > 0 ? socios.join("; ") : "Não informado";
+
+  return (
+    <div className="info-card socios-card">
+      <div className="info-card-heading">
+        <span>QSA - Sócios</span>
+        <CopyButton valor={valor} onError={onCopyError} />
+      </div>
+      {socios.length > 0 ? (
+        <div className="socios-list">
+          {socios.map((socio) => (
+            <strong key={socio}>{socio}</strong>
+          ))}
+        </div>
+      ) : (
+        <strong>Não informado</strong>
+      )}
+    </div>
+  );
+}
+
+function CopyButton({ valor, onError }) {
+  const [copiado, setCopiado] = useState(false);
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(String(valor));
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 1400);
+    } catch {
+      onError?.();
+    }
+  }
+
+  return (
+    <button className="copy-icon-button" onClick={copiar} title={copiado ? "Copiado" : "Copiar informação"} aria-label={copiado ? "Informação copiada" : "Copiar informação"}>
+      {copiado ? "✓" : "⧉"}
+    </button>
   );
 }
 
