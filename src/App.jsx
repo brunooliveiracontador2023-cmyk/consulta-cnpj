@@ -26,15 +26,18 @@ export default function App() {
         fetch(`https://publica.cnpj.ws/cnpj/${numeros}`),
       ]);
 
-      if (respostaBrasil.status !== "fulfilled" || !respostaBrasil.value.ok) {
-        throw new Error("Não foi possível consultar a situação cadastral desse CNPJ.");
-      }
-
-      const brasil = await respostaBrasil.value.json();
+      const brasil =
+        respostaBrasil.status === "fulfilled" && respostaBrasil.value.ok
+          ? await respostaBrasil.value.json()
+          : null;
       const cnpjWs =
         respostaCnpjWs.status === "fulfilled" && respostaCnpjWs.value.ok
           ? await respostaCnpjWs.value.json()
           : null;
+
+      if (!brasil && !cnpjWs) {
+        throw new Error("Não foi possível consultar esse CNPJ nas bases públicas disponíveis.");
+      }
 
       setDados({ brasil, cnpjWs });
     } catch (error) {
