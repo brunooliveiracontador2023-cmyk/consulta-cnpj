@@ -112,56 +112,92 @@ button {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  gap: 14px;
+  gap: 22px;
 }
 
 .tool-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   height: 100%;
-  padding: 22px 18px 17px;
-  border: 1px solid #554934;
-  border-radius: 8px;
-  background: #202020;
-  color: #fff7e7;
-  text-align: center;
+  padding: 30px;
+  border: 1px solid #e7d9c2;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(57 39 17 / 9%);
+  color: var(--ink);
   text-decoration: none;
 }
 
 .tool-card:hover,
 .tool-card:focus-visible {
-  border-color: var(--gold-light);
-  background: #28251f;
+  border-color: var(--gold);
+}
+
+.tool-card:focus-visible {
+  outline: 2px solid #866119;
+  outline-offset: 3px;
+}
+
+.tool-card-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid #e6c891;
+  border-radius: 18px;
+  background: #f8edda;
+  box-shadow: inset 0 0 0 5px #fff8eb;
+  color: #916717;
 }
 
 .tool-card svg {
-  width: 28px;
-  height: 28px;
-  color: var(--gold-light);
+  width: 27px;
+  height: 27px;
 }
 
 .tool-card h2 {
-  font-size: 1.075rem;
-  margin: 12px 0 8px;
+  font-size: 1.35rem;
+  margin: 22px 0 0;
+  line-height: 1.35;
+}
+
+.tool-card h2::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 18px 0;
+  background: var(--gold);
 }
 
 .tool-card p {
-  color: #d2c8b5;
-  margin: 0 0 16px;
+  color: #51483c;
+  margin: 0 0 24px;
   line-height: 1.45;
 }
 
 .tool-card-action {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 42px;
+  min-height: 48px;
   margin-top: auto;
-  border: 1px solid #685432;
-  border-radius: 6px;
-  color: var(--gold-light);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #956b20;
+  color: #fff;
   font-weight: 700;
+}
+
+.tool-card:hover .tool-card-action {
+  background: #805a18;
+}
+
+@media (max-width: 560px) {
+  .tool-card {
+    padding: 24px;
+  }
 }
