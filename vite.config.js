@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
-      input: { cnpj: 'index.html', nfse: 'calculadora-nfse.html' },
+      input: {
+        central: 'index.html',
+        cnpj: 'consulta-cnpj.html',
+        nfse: 'calculadora-nfse.html',
+      },
     },
   },
 })

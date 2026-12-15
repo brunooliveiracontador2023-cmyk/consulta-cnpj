@@ -70,15 +70,10 @@ button {
   top: -42px;
 }
 
-.tools-nav-group {
-  min-width: 0;
-}
-
 .tools-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
-  margin-top: 6px;
 }
 
 .tools-nav a {
@@ -89,8 +84,85 @@ button {
   text-decoration: none;
 }
 
-.tools-nav a:hover,
-.tools-nav a[aria-current="page"] {
+.tools-nav a:hover {
   background: #403524;
   color: #fff7e7;
+}
+
+.tools-home {
+  min-height: 100svh;
+  background: #151515;
+  color: #fff7e7;
+}
+
+.tools-directory {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 42px 16px;
+}
+
+.tools-directory h1 {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 1.75rem;
+}
+
+.tool-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 22px 18px 17px;
+  border: 1px solid #554934;
+  border-radius: 8px;
+  background: #202020;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tool-card:hover,
+.tool-card:focus-visible {
+  border-color: var(--gold-light);
+  background: #28251f;
+}
+
+.tool-card svg {
+  width: 28px;
+  height: 28px;
+  color: var(--gold-light);
+}
+
+.tool-card h2 {
+  font-size: 1.075rem;
+  margin: 12px 0 8px;
+}
+
+.tool-card p {
+  color: #d2c8b5;
+  margin: 0 0 16px;
+  line-height: 1.45;
+}
+
+.tool-card-action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: auto;
+  border: 1px solid #685432;
+  border-radius: 6px;
+  color: var(--gold-light);
+  font-weight: 700;
 }

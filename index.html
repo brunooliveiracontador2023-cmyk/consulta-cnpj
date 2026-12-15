@@ -5,23 +5,37 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Central de Ferramentas | Zycont</title>
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
-  <body>
+  <body class="tools-home">
     <header class="tools-header">
       <div class="tools-header-inner">
         <div class="tools-brand">
           <img src="/zycont-office.jpg" alt="Zycont Contabilidade Inteligente" />
         </div>
-        <div class="tools-nav-group">
-          <strong>Central de Ferramentas</strong>
-          <nav class="tools-nav" aria-label="Ferramentas Zycont">
-            <a href="/" aria-current="page">Consulta de CNPJ</a>
-            <a href="/calculadora-nfse.html">Calculadora de Alíquota Nominal — NFS-e</a>
-          </nav>
-        </div>
+        <strong>Zycont Contabilidade Inteligente</strong>
       </div>
     </header>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <main class="tools-directory">
+      <h1>Central de Ferramentas</h1>
+      <ul class="tool-grid">
+        <li>
+          <a class="tool-card" href="/consulta-cnpj.html" aria-labelledby="cnpj-title" aria-describedby="cnpj-description">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <h2 id="cnpj-title">Consulta de CNPJ</h2>
+            <p id="cnpj-description">Consulte dados cadastrais e o quadro de sócios de empresas.</p>
+            <span class="tool-card-action">Acessar <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="/calculadora-nfse.html" aria-labelledby="nfse-title" aria-describedby="nfse-description">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 12h.01M15 12h.01M9 17h.01M15 17h.01"/></svg>
+            <h2 id="nfse-title">Calculadora de Alíquota Nominal — NFS-e</h2>
+            <p id="nfse-description">Calcule o percentual informativo do Simples Nacional para emissão de NFS-e.</p>
+            <span class="tool-card-action">Acessar <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ul>
+    </main>
   </body>
 </html>
