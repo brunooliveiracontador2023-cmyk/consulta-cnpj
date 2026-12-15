@@ -86,9 +86,21 @@ function parseExtract(raw){
  const current=s.match(new RegExp(String.raw`Receita Bruta do PA\s*\(RPA\)\s*[-–—]?\s*Competencia\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));
  if(current){const [i,e,t]=current.slice(1).map(asCents);if(i+e===t){internal.set(key,i);external.set(key,e);}}
  // Use the activity description, not the Fator R summary on page 1.
- const activities=[...s.matchAll(/Valor do Debito por Tributo para a Atividade\s*\(R\$\)\s*:\s*(.*?)\s*Receita Bruta Informada\s*:/gi)].map(x=>x[1]);
+ const activities=[...s.matchAll(/Valor do Debito por Tributo para a Atividade\s*\(R\$\)\s*:\s*(.*?)\s*Receita Bruta Informada\s*:/gi)].map(x=>x[1])
+   .filter(description=>/\bPrestacao\s+de\s+Servicos\b|\bAnexo\s+(III|IV|V)\b/i.test(description));
  const annexes=[...new Set(activities.flatMap(t=>[...t.matchAll(/\bAnexo\s+(III|IV|V|II|I)\b/gi)].map(x=>x[1].toUpperCase())))];
- const rawTotal=s.match(new RegExp(String.raw`Receita bruta acumulada nos doze meses anteriores ao PA\s*\(RBT12\)\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));const priorTotal=rawTotal?asCents(rawTotal[1]):null;const priorSum=[...internal].filter(([k])=>k!==key).reduce((sum,[,v])=>sum+v,0);const mismatch=priorTotal===null||priorSum!==priorTotal;
+ const rawTotal=s.match(new RegExp(String.raw`Receita bruta acumulada nos doze meses anteriores ao PA\s*\(RBT12\)\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));
+ const [priorStart]=periodFor(d.getUTCFullYear(),d.getUTCMonth());
+ let priorInternal=0, priorExternal=0, priorComplete=true;
+ for(let i=0;i<12;i++){
+   const month=dateAt(priorStart.getUTCFullYear(),priorStart.getUTCMonth()+i);
+   const monthId=monthKey(month);
+   if((!opening||month>=opening)&&(!internal.has(monthId)||!external.has(monthId)))priorComplete=false;
+   priorInternal+=internal.get(monthId)??0;
+   priorExternal+=external.get(monthId)??0;
+ }
+ const mismatch=!priorComplete||!rawTotal||priorInternal!==asCents(rawTotal[1])||
+   priorExternal!==asCents(rawTotal[2])||priorInternal+priorExternal!==asCents(rawTotal[3]);
  const factorText=s.match(/Fator\s*r\s*=\s*(Nao se aplica|\d+(?:[,.]\d+)?\s*%?)/i)?.[1]||'';
  const classifications=activities.map(t=>{const v=t.replace(/[“”"'‘’]/g,'');if(/Nao\s+sujeit[oa]s?\s+ao\s+fator\s*r/i.test(v))return 'no';if(/sujeit[oa]s?\s+ao\s+fator\s*r/i.test(v))return 'yes';if(/\bAnexo\s+IV\b/i.test(v))return 'no';return 'unknown';});
  const factorApplies=activities.length>0&&classifications.every(x=>x==='yes')&&annexes.every(a=>['III','V'].includes(a));
@@ -125,7 +137,7 @@ function applyImport(initial){
  if(d.proportional!==null)messages.push('RBT12 proporcionalizado do extrato: '+money(d.proportional/100));
  if(v.ok){messages.push(`RBT12 recalculado: ${money(v.total/100)} (12 meses de receita por competência).`);if(d.special)messages.push('RBT12 proporcionalizado do extrato não foi utilizado: o período das notas possui 12 meses completos de atividade.');}else messages.push(...v.warnings,'Preencha o RBT12 somente após a conferência do contador.');
  if(d.factorApplies){$('anexo').value='R';messages.push('Atividade sujeita ao Fator R: informe o índice aplicável à competência das notas. O índice do extrato não é reutilizado automaticamente.');}
- else if(d.annexes.length===1&&['III','IV','V'].includes(d.annexes[0])&&!d.factorUnknown){$('anexo').value=d.annexes[0];messages.push('Anexo identificado no extrato: '+d.annexes[0]+'. Confira se permanece aplicável.');}
+ else if(d.annexes.length===1&&['III','IV','V'].includes(d.annexes[0])&&!d.factorUnknown){$('anexo').value=d.annexes[0];messages.push('Anexo identificado no bloco de serviços: '+d.annexes[0]+'. Confira se permanece aplicável.');}
  else messages.push('Anexo não identificado com segurança ou mais de um anexo: selecione o correspondente ao serviço após conferência.');
  if(v.ok&&d.d.getUTCFullYear()===2026&&d.d.getUTCMonth()===10)messages.push('Você pode alternar entre dezembro/2026 e janeiro/2027 para gerar as duas orientações.');
  updateAnnex();autoReady=v.ok&&!d.factorApplies&&!d.factorUnknown&&!!$('anexo').value&&v.total>0&&v.total<=480000000;$('confirm-wrap').hidden=autoReady;if(autoReady){messages.push('Cálculo automático concluído. Confira os dados antes de enviar a orientação.');$('form').requestSubmit();}else messages.push('Confira os campos, marque a confirmação e clique em Calcular alíquota.');showImport(messages.join('\n'),!autoReady);
