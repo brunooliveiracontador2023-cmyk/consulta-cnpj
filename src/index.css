@@ -55,21 +55,13 @@ button {
 
 .tools-brand {
   width: min(248px, 100%);
-  aspect-ratio: 3.35;
-  position: relative;
-  overflow: hidden;
-  border-radius: 6px;
   flex: none;
-  background: #fdfdfd;
 }
 
 .tools-brand img {
-  width: 125%;
-  max-width: none;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .tools-nav {
