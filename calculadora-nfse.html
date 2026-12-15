@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zycont | Calculadora de alíquota nominal NFS-e</title>
+<link rel="stylesheet" href="/src/index.css">
+<style>
+:root{color-scheme:dark;--bg:#151515;--panel:#202020;--line:#585043;--gold:#f0d69c;--text:#fff7e7;--muted:#d2c8b5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif}main{max-width:850px;margin:auto;padding:28px 18px 44px}a{color:var(--gold)}h1{font-size:2rem;line-height:1.2;margin:0 0 10px}h2{font-size:18px;margin:0 0 12px}.intro,.hint,footer{color:var(--muted)}.hint,footer{font-size:13px}.panel{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px;margin-top:22px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:650;margin-bottom:6px}input,select,textarea{width:100%;font:inherit;background:#171717;color:var(--text);border:1px solid #53636e;border-radius:8px;padding:12px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}textarea{resize:vertical;min-height:230px;font-size:14px}button{font:inherit;font-weight:700;border:1px solid var(--gold);background:var(--gold);color:#17212a;border-radius:8px;padding:11px 18px;cursor:pointer}.secondary{background:transparent;color:var(--gold)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.result{border-top:3px solid var(--gold)}.rate{color:var(--gold);font-size:58px;font-weight:750;line-height:1.1;letter-spacing:0;margin:10px 0}.meta{display:flex;flex-wrap:wrap;gap:10px 24px;color:var(--muted);margin-bottom:20px}.notice{color:#ffdc9d;background:#362c20;border-radius:8px;padding:12px;font-size:13px}.error{color:#ffb8ae}.period{background:#302a21;border-radius:8px;padding:10px 12px;margin:8px 0 0;font-size:14px}details{margin-top:20px}summary{cursor:pointer;color:var(--gold)}[hidden]{display:none!important}footer{margin-top:26px} @media(max-width:580px){.fields{grid-template-columns:minmax(0,1fr)}.panel{padding:18px}.rate{font-size:48px}}
+@media(max-width:580px){h1{font-size:1.6rem}} .upload{background:#1a1a1a!important} .upload input{min-width:0} .notice{margin-block:12px} .meta{overflow-wrap:anywhere}
+.upload{border:1px dashed #8f7851;border-radius:10px;padding:16px;background:#141f28}.upload input{margin-top:6px}.upload input::file-selector-button{background:var(--gold);color:#17212a;border:0;border-radius:6px;padding:8px 10px;margin-right:10px;font-weight:650;cursor:pointer}.import-info{white-space:pre-line;font-size:14px;color:var(--muted);margin:12px 0 0}.import-info.warn{color:#ffdc9d}.confirm{display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-size:14px}.confirm input{width:auto;margin-top:5px}.confirm label{font-weight:400;margin:0}.import-meta{font-size:13px;color:var(--muted)}
+</style></head><body>
+<header class="tools-header">
+<div class="tools-header-inner">
+<div class="tools-brand"><img src="/zycont-office.jpg" alt="Zycont Contabilidade Inteligente"></div>
+<div class="tools-nav-group"><strong>Central de Ferramentas</strong>
+<nav class="tools-nav" aria-label="Ferramentas Zycont">
+<a href="/">Consulta de CNPJ</a>
+<a href="/calculadora-nfse.html" aria-current="page">Calculadora de Alíquota Nominal — NFS-e</a>
+</nav></div></div></header>
+<main>
+<h1>Calculadora de alíquota nominal NFS-e</h1><p class="intro">Prestadores de serviços optantes pelo Simples Nacional. Identifique o percentual informativo para emissão de notas fiscais.</p>
+<section class="panel" aria-labelledby="import-title"><h2 id="import-title">Importar extrato do Simples Nacional</h2><div class="upload"><label for="pdf">Extrato de apuração PGDAS-D (PDF)</label><input type="file" id="pdf" accept="application/pdf,.pdf"><p class="hint">Selecione o PDF original, com texto selecionável. A leitura ocorre no navegador, sem enviar o extrato a um servidor. O formato padrão do PGDAS-D pode ser lido sem internet. Outros formatos podem não ser reconhecidos.</p><p id="import-info" class="import-info" role="status" aria-live="polite">Você também pode preencher os campos manualmente.</p><div id="import-actions" class="actions" hidden><button type="button" class="secondary" id="remove-pdf">Remover extrato</button></div></div></section>
+<form id="form" class="panel"><div class="fields">
+<div><label for="comp">Competência das notas fiscais</label><select id="comp" required></select></div>
+<div><label for="empresa">Nome da empresa (opcional)</label><input id="empresa" maxlength="150" placeholder="Razão social ou nome fantasia"></div>
+<div class="wide"><label for="rbt">RBT12 aplicável (R$)</label><input id="rbt" inputmode="decimal" required placeholder="Ex.: 250.000,00" aria-describedby="period hint-rbt"><div id="period" class="period"></div><p class="hint" id="hint-rbt">Informe a receita bruta total auferida da empresa, e não apenas as receitas do serviço ou o valor do DAS. Use o período indicado acima, inclusive se a apuração mensal for pelo regime de caixa.</p></div>
+<div><label for="anexo">Enquadramento do serviço</label><select id="anexo" required><option value="">Selecione o anexo</option><option value="III">Anexo III</option><option value="IV">Anexo IV</option><option value="V">Anexo V</option><option value="R">Atividade sujeita ao Fator R</option></select></div>
+<div id="fator-wrap" hidden><label for="fator">Fator R aplicável (%)</label><input id="fator" inputmode="decimal" placeholder="Ex.: 28,00"><p class="hint">Informe o índice já apurado, sem arredondar para mudar de anexo.</p></div>
+</div><div id="confirm-wrap" class="confirm" hidden><input type="checkbox" id="confirm-import"><label for="confirm-import">Conferi a competência, o RBT12 e o anexo aplicável ao serviço. Se houver Fator R, conferi o índice do período correto.</label></div><div class="actions"><button type="submit">Calcular alíquota</button><button class="secondary" type="reset">Limpar</button></div><p id="error" class="error" role="alert" hidden></p></form>
+<section id="result" class="panel result" hidden aria-live="polite"><h2 id="resulttitle">Alíquota nominal para a competência selecionada</h2><div id="rate" class="rate"></div><div class="meta"><span id="outname"></span><span id="outcomp"></span><span id="outperiod"></span><span id="outanexo"></span><span id="outrbt"></span></div><p>Informe esse percentual no campo <strong>Valor aproximado dos tributos — Alíquota do Simples Nacional</strong> do Emissor Nacional da NFS-e, quando utilizada essa opção.</p><p class="notice" id="high" hidden>RBT12 na sexta faixa: confirme a situação de sublimites, a forma de recolhimento do ISS e outras particularidades com o contador antes de orientar a emissão.</p><h2>Mensagem para o cliente</h2><label for="message" class="hint">Texto pronto para copiar ou editar</label><textarea id="message"></textarea><div class="actions"><button id="copy" type="button">Copiar mensagem</button><button id="copyrate" class="secondary" type="button">Copiar alíquota</button></div><p id="status" class="hint" role="status"></p></section>
+<details class="panel"><summary>Orientações e base legal</summary><p>Esta ferramenta considera as tabelas gerais dos Anexos III, IV e V para empresas estabelecidas, entre janeiro de 2026 e dezembro de 2028. O percentual é informativo; não calcula DAS, ISS retido ou tributos em regime regular. Não se aplica ao MEI. Se o período exigir RBT12 proporcionalizado, informe o valor aplicável após conferência. Empresas com atividades em vários anexos, exportação, desenquadramento, sublimites excedidos ou regimes específicos exigem análise individual.</p><p>Até 2026, o RBT12 considera os 12 meses anteriores à competência. A partir de janeiro de 2027, considera os 12 meses antecedentes ao mês anterior. Fonte: art. 18 da LC 123/2006, com alterações da LC 214/2025, e Resoluções CGSN 140/2018, 190/2026 e 196/2026.</p><p><a href="https://www.gov.br/nfse/pt-br/perguntas-frequentes" target="_blank" rel="noopener noreferrer">Perguntas frequentes do Portal Nacional NFS-e (20.5)</a> · <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=92278" target="_blank" rel="noopener noreferrer">Resolução CGSN 140/2018</a> · <a href="https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-196-de-16-de-novembro-de-2026-745832719" target="_blank" rel="noopener noreferrer">Resolução CGSN 196/2026</a></p></details>
+<footer>Os dados e o PDF são processados localmente no navegador e não são armazenados pela calculadora. A leitura do formato padrão do PGDAS-D é local e não depende de serviços externos. Tabelas limitadas a 2026–2028; revisar em caso de alteração legislativa.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), limits=[180000,360000,720000,1800000,3600000,4800000], tables={2026:{III:[6,11.2,13.5,16,21,33],IV:[4.5,9,10.2,14,22,33],V:[15.5,18,19.5,20.5,23,30.5]},2027:{III:[6,11.2,13.5,16,21,32.9],IV:[4.5,9,10.2,14,22,32.9],V:[15.5,18,19.5,20.5,23,30.4]}};
+const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const fmtMonth=d=>`${months[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
+const dateAt=(y,m)=>new Date(Date.UTC(y,m,1));
+function periodFor(y,m){const offset=y>=2027?2:1;return [dateAt(y,m-offset-11),dateAt(y,m-offset)];}
+function parseBR(s){s=s.trim().replace(/^R\$\s*/,'');if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(s))return NaN;return Number(s.replace(/\./g,'').replace(',','.'));}
+function rateFor(y,a,r){const i=limits.findIndex(l=>r<=l);return i<0||r<0||!Number.isFinite(r)||!tables[y===2026?2026:2027][a]?null:{rate:tables[y===2026?2026:2027][a][i],faixa:i+1};}
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), pct=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+for(let y=2026;y<=2028;y++)for(let m=0;m<12;m++){$('comp').add(new Option(`${months[m]}/${y}`,`${y}-${m+1}`));}const now=new Date();$('comp').value=now.getFullYear()>=2026&&now.getFullYear()<=2028?`${now.getFullYear()}-${now.getMonth()+1}`:'2027-1';$('comp').querySelector(`option[value="${$('comp').value}"]`).defaultSelected=true;
+function updatePeriod(){const [y,m]=$('comp').value.split('-').map(Number),[start,end]=periodFor(y,m-1);$('period').textContent=`Período do RBT12: ${fmtMonth(start)} a ${fmtMonth(end)}.`;}
+function invalidate(){$('result').hidden=true;$('error').hidden=true;$('status').textContent='';}
+function updateAnnex(){const on=$('anexo').value==='R';$('fator-wrap').hidden=!on;$('fator').required=on;}
+function recalculate() {
+ const hasInputs=$('rbt').value.trim()&&$('anexo').value&&($('anexo').value!=='R'||$('fator').value.trim());
+ if(hasInputs&&(!imported||autoReady||$('confirm-import').checked))$('form').requestSubmit();
+}
+$('form').addEventListener('input',e=>{
+ if(e.target.id==='comp')return;
+ invalidate();
+ updateAnnex();
+ recalculate();
+});
+$('comp').addEventListener('change',()=>{
+ updatePeriod();
+ if(imported)applyImport(false);
+ else{invalidate();recalculate();}
+});
+$('form').addEventListener('reset',()=>{clearImport(false);$('message').value='';setTimeout(()=>{invalidate();updatePeriod();updateAnnex()},0);});
+function fail(text){$('error').textContent=text;$('error').hidden=false;}
+$('form').addEventListener('submit',e=>{e.preventDefault();invalidate();if(imported&&!autoReady&&!$('confirm-import').checked)return fail('Confira os dados importados e marque a confirmação antes de calcular.');const [y,m]=$('comp').value.split('-').map(Number),r=parseBR($('rbt').value);let a=$('anexo').value;const name=$('empresa').value.trim().replace(/[\r\n*]/g,' ');if(!Number.isFinite(r)||r<0||r>4800000||Math.abs(r*100-Math.round(r*100))>0.00001)return fail('Informe um RBT12 válido, com até duas casas decimais e limite de R$ 4.800.000,00.');if(a==='R'){const f=parseBR($('fator').value);if(!Number.isFinite(f)||f<0)return fail('Informe o Fator R válido, em percentual.');if(r===0)return fail('RBT12 igual a zero em atividade sujeita ao Fator R exige análise específica.');a=f>=28?'III':'V';}const result=rateFor(y,a,r);if(!result)return fail('Selecione o anexo aplicável e confira os dados.');const comp=`${months[m-1]}/${y}`,p=pct(result.rate);$('rate').textContent=p;const titleEl=$('resulttitle'); if(titleEl) titleEl.textContent=`Alíquota nominal para ${comp}`;$('outname').textContent=name;$('outcomp').textContent=comp;$('outperiod').textContent=$('period').textContent;$('outanexo').textContent=`Anexo ${a} · ${result.faixa}ª faixa`;$('outrbt').textContent=`RBT12: ${money(r)}`;$('high').hidden=result.faixa!==6;$('message').value=`*ORIENTAÇÃO PARA EMISSÃO DE NFS-e*\n\n${name?'Empresa: '+name+'\n':''}Competência: *${comp}*\nAlíquota nominal do Simples Nacional: *${p}*\n\nAo emitir suas notas fiscais de serviços referentes a ${comp}, utilize esse percentual no campo “Valor aproximado dos tributos”, na opção “Informar alíquota do Simples Nacional”, quando aplicável.\n\nEssa alíquota possui finalidade informativa e não corresponde necessariamente ao percentual do DAS ou à alíquota de retenção do ISS.${result.faixa===6?'\n\nConfirme com o contador as particularidades de sublimites e recolhimento do ISS.':''}\n\n*Zycont Contabilidade Inteligente*`;$('result').hidden=false;});
+async function copy(text){try{if(!navigator.clipboard||!window.isSecureContext)throw Error();await navigator.clipboard.writeText(text);$('status').textContent='Copiado!';}catch{const temp=document.createElement('textarea');temp.value=text;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();let ok=false;try{ok=document.execCommand('copy')}catch{}temp.remove();$('status').textContent=ok?'Copiado!':'Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.';}}
+$('copy').addEventListener('click',()=>copy($('message').value));$('copyrate').addEventListener('click',()=>copy($('rate').textContent));updatePeriod();updateAnnex();
+
+// Importação local de extratos PGDAS-D. Não utiliza o RBT12 impresso como substituto do histórico.
+let imported=null, importGeneration=0, autoReady=false;
+const monthKey=d=>`${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u00a0/g,' ');
+const brMoney=String.raw`(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}`;
+const asCents=s=>Math.round(parseBR(s)*100);
+function section(s,a,b){const start=s.search(a);if(start<0)return '';const tail=s.slice(start);const end=tail.search(b);return end<0?tail:tail.slice(0,end);}
+function readMonthly(s){const out=new Map(), conflicts=new Set();for(const m of s.matchAll(new RegExp(String.raw`\b(0[1-9]|1[0-2])\s*/\s*(20\d{2})\s+(?:R\$\s*)?(${brMoney})\b`,'g'))){const k=m[1]+'/'+m[2],v=asCents(m[3]);if(out.has(k)&&out.get(k)!==v)conflicts.add(k);out.set(k,v);}for(const k of conflicts)out.delete(k);return out;}
+function parseExtract(raw){
+ const s=norm(raw).replace(/\s+/g,' ');
+ if(!/PGDAS\s*-?\s*D|Extrato do Simples Nacional/i.test(s))throw Error('Este PDF não foi reconhecido como extrato do PGDAS-D. Utilize o extrato original ou preencha manualmente.');
+ const pa=s.match(/Periodo de Apuracao\s*(?:\(PA\))?\s*:\s*(0[1-9]|1[0-2])\s*\/\s*(20\d{2})/i);
+ if(!pa)throw Error('Não consegui identificar o período de apuração. Confira o tipo de documento.');
+ const d=dateAt(+pa[2],+pa[1]-1), key=monthKey(d);
+ const name=raw.match(/Nome Empresarial\s*:\s*([\s\S]{1,180}?)(?=\s+(?:Data de Abertura|Regime de Apura[cç][aã]o|Optante pelo Simples|CNPJ|\d\)\s*Informa[cç][oõ]es))/i)?.[1]?.replace(/\s+/g,' ').trim()||'';
+ const opened=s.match(/Data de Abertura\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+ const cnpj=s.match(/\bCNPJ\s*(?:da Matriz|Estabelecimento)?\s*:\s*(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{14})/i)?.[1]||'';
+ const proportional=s.match(new RegExp(String.raw`\(RBT12p\)\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));
+ const opening=opened?dateAt(+opened[3],+opened[2]-1):null;
+ const hist=section(s,/2\.2\s*\)?\s*Receitas Brutas Anteriores/i,/2\.3\s*\)?\s*(?:Folha|Folhas)|2\.4\s*\)?\s*Fator|3\s*\)\s*Informacoes dos Estabelecimentos/i);
+ const inner=section(hist,/Mercado Interno/i,/Mercado Externo/i), outer=section(hist,/Mercado Externo/i,/$^/);
+ const internal=readMonthly(inner), external=readMonthly(outer);
+ // Only competency revenue, never cash revenue. Require exactly 3 amounts and a valid total.
+ const current=s.match(new RegExp(String.raw`Receita Bruta do PA\s*\(RPA\)\s*[-–—]?\s*Competencia\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));
+ if(current){const [i,e,t]=current.slice(1).map(asCents);if(i+e===t){internal.set(key,i);external.set(key,e);}}
+ // Use the activity description, not the Fator R summary on page 1.
+ const activities=[...s.matchAll(/Valor do Debito por Tributo para a Atividade\s*\(R\$\)\s*:\s*(.*?)\s*Receita Bruta Informada\s*:/gi)].map(x=>x[1]);
+ const annexes=[...new Set(activities.flatMap(t=>[...t.matchAll(/\bAnexo\s+(III|IV|V|II|I)\b/gi)].map(x=>x[1].toUpperCase())))];
+ const rawTotal=s.match(new RegExp(String.raw`Receita bruta acumulada nos doze meses anteriores ao PA\s*\(RBT12\)\s+(${brMoney})\s+(${brMoney})\s+(${brMoney})`,'i'));const priorTotal=rawTotal?asCents(rawTotal[1]):null;const priorSum=[...internal].filter(([k])=>k!==key).reduce((sum,[,v])=>sum+v,0);const mismatch=priorTotal===null||priorSum!==priorTotal;
+ const factorText=s.match(/Fator\s*r\s*=\s*(Nao se aplica|\d+(?:[,.]\d+)?\s*%?)/i)?.[1]||'';
+ const classifications=activities.map(t=>{const v=t.replace(/[“”"'‘’]/g,'');if(/Nao\s+sujeit[oa]s?\s+ao\s+fator\s*r/i.test(v))return 'no';if(/sujeit[oa]s?\s+ao\s+fator\s*r/i.test(v))return 'yes';if(/\bAnexo\s+IV\b/i.test(v))return 'no';return 'unknown';});
+ const factorApplies=activities.length>0&&classifications.every(x=>x==='yes')&&annexes.every(a=>['III','V'].includes(a));
+ const factorUnknown=!activities.length||classifications.some(x=>x==='unknown')||(!factorApplies&&classifications.includes('yes'));
+
+ return {d,name,cnpj,proportional:proportional?asCents(proportional[3]):null,normal:rawTotal?asCents(rawTotal[3]):null,periodRevenue:current?asCents(current[3]):null,opened:opened?.[0]?.split(':')[1]?.trim(),opening,internal,external,annexes,mismatch,factorApplies,factorUnknown,factorText,notOptant:/Optante pelo Simples Nacional\s*:\s*Nao/i.test(s),blockedISS:/Impedido de recolher ICMS\/ISS no DAS\s*:\s*Sim/i.test(s),special:/\bRBT12p\b/i.test(s)};
+}
+function importValues(data,y,m){
+ const [start,end]=periodFor(y,m);const missing=[], exports=[];let total=0;
+ for(let i=0;i<12;i++){const k=monthKey(dateAt(start.getUTCFullYear(),start.getUTCMonth()+i));if(!data.internal.has(k)||!data.external.has(k)){missing.push(k);continue;}total+=data.internal.get(k);if(data.external.get(k)!==0)exports.push(k);}
+ const warnings=[];
+ if(data.mismatch)warnings.push('O histórico extraído não confere com o RBT12 original do extrato.');
+ if(data.notOptant)warnings.push('O extrato indica que a empresa não é optante pelo Simples Nacional.');
+ if(!data.opening||data.opening>start)warnings.push('Data de abertura ausente ou situação de início de atividade/proporcionalização: revisão individual necessária.');
+ if(missing.length)warnings.push('Histórico incompleto ou não reconhecido: '+missing.join(', ')+'.');
+ if(exports.length)warnings.push('Receita de exportação identificada: não será calculada automaticamente.');
+ if(data.blockedISS)warnings.push('Extrato indica impedimento de recolher ICMS/ISS no DAS: análise individual.');
+ return {start,end,total,missing,exports,warnings,ok:!warnings.length};
+}
+function showImport(text,warn=false){$('import-info').textContent=text;$('import-info').classList.toggle('warn',warn);}
+function clearImport(clearFields=true){importGeneration++;imported=null;autoReady=false;$('pdf').value='';$('confirm-import').checked=false;$('confirm-wrap').hidden=true;$('import-actions').hidden=true;showImport('Você também pode preencher os campos manualmente.');if(clearFields){$('empresa').value='';$('rbt').value='';$('anexo').value='';$('fator').value='';updateAnnex();invalidate();}}
+function applyImport(initial){
+ if(!imported)return;const d=imported;
+ invalidate();autoReady=false;$('confirm-import').checked=false;$('confirm-wrap').hidden=false;$('import-actions').hidden=false;
+ if(initial){$('empresa').value=d.name.slice(0,150);const add=d.d.getUTCFullYear()===2026&&d.d.getUTCMonth()<11?1:2;const target=dateAt(d.d.getUTCFullYear(),d.d.getUTCMonth()+add);const v=`${target.getUTCFullYear()}-${target.getUTCMonth()+1}`;if([...$('comp').options].some(o=>o.value===v))$('comp').value=v;}
+ updatePeriod();const [y,m]=$('comp').value.split('-').map(Number), v=importValues(d,y,m-1);
+ $('rbt').value=v.ok?(v.total/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+ $('anexo').value='';$('fator').value='';
+ const messages=[`Importação concluída. Extrato: ${fmtMonth(d.d)}${d.name?' · '+d.name:''}`,`Período para as notas: ${fmtMonth(v.start)} a ${fmtMonth(v.end)}.`];
+ if(d.cnpj)messages.push('CNPJ: '+d.cnpj);
+ if(d.opened)messages.push('Início das atividades: '+d.opened);
+ if(d.periodRevenue!==null)messages.push('Receita bruta da competência do extrato: '+money(d.periodRevenue/100));
+ if(d.normal!==null)messages.push('RBT12 normal do extrato: '+money(d.normal/100));
+ if(d.proportional!==null)messages.push('RBT12 proporcionalizado do extrato: '+money(d.proportional/100));
+ if(v.ok){messages.push(`RBT12 recalculado: ${money(v.total/100)} (12 meses de receita por competência).`);if(d.special)messages.push('RBT12 proporcionalizado do extrato não foi utilizado: o período das notas possui 12 meses completos de atividade.');}else messages.push(...v.warnings,'Preencha o RBT12 somente após a conferência do contador.');
+ if(d.factorApplies){$('anexo').value='R';messages.push('Atividade sujeita ao Fator R: informe o índice aplicável à competência das notas. O índice do extrato não é reutilizado automaticamente.');}
+ else if(d.annexes.length===1&&['III','IV','V'].includes(d.annexes[0])&&!d.factorUnknown){$('anexo').value=d.annexes[0];messages.push('Anexo identificado no extrato: '+d.annexes[0]+'. Confira se permanece aplicável.');}
+ else messages.push('Anexo não identificado com segurança ou mais de um anexo: selecione o correspondente ao serviço após conferência.');
+ if(v.ok&&d.d.getUTCFullYear()===2026&&d.d.getUTCMonth()===10)messages.push('Você pode alternar entre dezembro/2026 e janeiro/2027 para gerar as duas orientações.');
+ updateAnnex();autoReady=v.ok&&!d.factorApplies&&!d.factorUnknown&&!!$('anexo').value&&v.total>0&&v.total<=480000000;$('confirm-wrap').hidden=autoReady;if(autoReady){messages.push('Cálculo automático concluído. Confira os dados antes de enviar a orientação.');$('form').requestSubmit();}else messages.push('Confira os campos, marque a confirmação e clique em Calcular alíquota.');showImport(messages.join('\n'),!autoReady);
+}
+// Leitor local restrito a PDFs textuais com xref tradicional, fontes Type1 WinAnsi e páginas diretas.
+const pdfDecode=new TextDecoder('windows-1252');
+function unescapePdfString(v){return v.replace(/\\(?:([0-7]{1,3})|\r\n|[\r\n]|(.))/gs,(all,oct,ch)=>oct?pdfDecode.decode(Uint8Array.of(parseInt(oct,8)&255)):ch===undefined?'':({n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'}[ch]??ch));}
+async function localPdfText(buffer){
+ const bytes=new Uint8Array(buffer), raw=pdfDecode.decode(bytes);
+ if(!raw.startsWith('%PDF-'))throw Error('O arquivo não é um PDF válido.');
+ if(/\/Encrypt\b|\/Prev\b|\/XRefStm\b/.test(raw))throw Error('PDF protegido ou estrutura não suportada. Use o extrato original do PGDAS-D.');
+ const at=raw.match(/startxref\s+(\d+)\s+%%EOF\s*$/);if(!at)throw Error('Estrutura PDF não reconhecida.');
+ const xref=raw.slice(+at[1]);if(!xref.startsWith('xref'))throw Error('Formato de PDF não suportado por este leitor local.');
+ const lines=xref.split(/\r?\n/);let pos=1;const offsets=[];
+ while(pos<lines.length){const section=lines[pos++].trim();if(section.startsWith('trailer'))break;if(!section)continue;const h=section.match(/^(\d+)\s+(\d+)$/);if(!h)throw Error('Tabela PDF inválida.');for(let j=0;j<+h[2];j++){const e=(lines[pos++]||'').match(/^(\d{10})\s+\d{5}\s+([nf])/);if(!e)throw Error('Tabela PDF inválida.');if(e[2]==='n')offsets.push({id:+h[1]+j,offset:+e[1]});}}
+ offsets.sort((a,b)=>a.offset-b.offset);const objects=new Map();for(let i=0;i<offsets.length;i++){const o=offsets[i];objects.set(o.id,{offset:o.offset,raw:raw.slice(o.offset,offsets[i+1]?.offset??+at[1])});}
+ const pages=[...objects.values()].filter(o=>/\/Type\s*\/Page\b/.test(o.raw.split('stream')[0]));if(!pages.length||pages.length>80)throw Error('Quantidade de páginas não suportada.');
+ for(const o of objects.values()){const dict=o.raw.split(/\bstream\r?\n/)[0];if(/\/Type\s*\/Font\b/.test(dict)&&(!/\/Subtype\s*\/Type1\b/.test(dict)||!/\/Encoding\s*\/WinAnsiEncoding\b/.test(dict)||/\/ToUnicode\b/.test(dict)))throw Error('Codificação de fonte não suportada. Utilize o extrato digital padrão.');}
+ let out='';for(const page of pages){const ref=page.raw.match(/\/Contents\s*(\d+)\s+0\s+R\b/);if(!ref)throw Error('Conteúdo de página não suportado.');const obj=objects.get(+ref[1]);if(!obj)throw Error('Conteúdo do PDF ausente.');const stream=obj.raw.match(/\bstream\r?\n/);const header=obj.raw.slice(0,stream?.index??0);const len=header.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/);if(!stream||!len)throw Error('Fluxo de texto PDF não reconhecido.');const st=obj.offset+stream.index+stream[0].length;let content=bytes.slice(st,st+Number(len[1]));if(/\/Filter\s*\/FlateDecode\b/.test(header)){const reader=new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();let chunks=[],size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8*1024*1024){await reader.cancel();throw Error('Conteúdo PDF muito grande.');}chunks.push(value);}content=new Uint8Array(size);let i=0;for(const c of chunks){content.set(c,i);i+=c.length;}}else if(/\/Filter\b/.test(header))throw Error('Compressão de PDF não suportada.');const text=pdfDecode.decode(content);if(/\]\s*TJ\b|<[^>]+>\s*Tj\b/.test(text))throw Error('Formato de texto PDF não suportado pelo leitor local.');out+=[...text.matchAll(/\(((?:\\[\s\S]|[^\\()])*)\)\s*Tj\b/g)].map(m=>unescapePdfString(m[1])).join(' ')+'\n';}
+ return out;
+}
+$('pdf').addEventListener('change',async()=>{
+ const file=$('pdf').files[0];if(!file)return;const generation=++importGeneration;imported=null;autoReady=false;$('confirm-wrap').hidden=true;$('import-actions').hidden=false;$('empresa').value='';$('rbt').value='';$('anexo').value='';$('fator').value='';updateAnnex();invalidate();showImport('Lendo o extrato…');
+ try{if(file.size>20*1024*1024)throw Error('O arquivo excede 20 MB. Use um extrato menor.');const text=await localPdfText(await file.arrayBuffer());if(generation!==importGeneration)return;if(text.trim().length<80)throw Error('PDF sem texto legível. Utilize o extrato digital original; esta versão não realiza OCR.');imported=parseExtract(text);applyImport(true);
+ }catch(e){if(generation===importGeneration)showImport((e?.message||'Falha ao ler o documento.')+' Você pode preencher os dados manualmente.',true);}
+});
+$('remove-pdf').addEventListener('click',()=>clearImport());
+</script></body></html>
