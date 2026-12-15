@@ -85,8 +85,13 @@ button {
 
 .tools-home {
   min-height: 100svh;
-  background: #151515;
-  color: #fff7e7;
+  background: #f7f1e8;
+  color: #111;
+}
+
+.tools-home .tools-header {
+  background: inherit;
+  border-bottom-color: #eadfce;
 }
 
 .tools-directory {
@@ -119,7 +124,7 @@ button {
   border: 1px solid #554934;
   border-radius: 8px;
   background: #202020;
-  color: inherit;
+  color: #fff7e7;
   text-align: center;
   text-decoration: none;
 }
