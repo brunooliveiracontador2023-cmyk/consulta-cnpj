@@ -3,8 +3,12 @@
   --gold-light: #f0d69c;
   --ink: #111111;
   --charcoal: #1a1a1a;
-  --paper: #f7f2e8;
-  --muted: #786f61;
+  --paper: #f7f1e8;
+  --surface: #fff;
+  --surface-border: #e7d9c2;
+  --action-gold: #956b20;
+  --gold-ink: #805a18;
+  --muted: #62584b;
   --line: rgba(184, 137, 45, 0.26);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: var(--ink);
@@ -37,9 +41,9 @@ button {
 }
 
 .tools-header {
-  background: #1a1a1a;
-  color: #fff7e7;
-  border-bottom: 1px solid #685432;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid #eadfce;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
@@ -71,7 +75,7 @@ button {
 }
 
 .tools-nav a {
-  color: #f0d69c;
+  color: var(--gold-ink);
   font-size: .875rem;
   padding: 6px 9px;
   border-radius: 6px;
@@ -79,19 +83,13 @@ button {
 }
 
 .tools-nav a:hover {
-  background: #403524;
-  color: #fff7e7;
+  background: #f8edda;
 }
 
 .tools-home {
   min-height: 100svh;
-  background: #f7f1e8;
+  background: var(--paper);
   color: #111;
-}
-
-.tools-home .tools-header {
-  background: inherit;
-  border-bottom-color: #eadfce;
 }
 
 .tools-directory {
@@ -121,9 +119,9 @@ button {
   align-items: flex-start;
   height: 100%;
   padding: 30px;
-  border: 1px solid #e7d9c2;
+  border: 1px solid var(--surface-border);
   border-radius: 26px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 2px 3px rgb(57 39 17 / 9%);
   color: var(--ink);
   text-decoration: none;
@@ -187,7 +185,7 @@ button {
   margin-top: auto;
   padding: 10px 16px;
   border-radius: 12px;
-  background: #956b20;
+  background: var(--action-gold);
   color: #fff;
   font-weight: 700;
 }
