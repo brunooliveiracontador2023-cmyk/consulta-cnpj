@@ -132,6 +132,11 @@
 <div class="wide period" id="once" hidden><label for="times">Quantas vezes prestou esse serviço em 2027?</label><input type="number" id="times" min="1" step="1"><label for="gross">Quanto recebeu no total (R$)?</label><input id="gross" inputmode="numeric" placeholder="0,00"></div>
 <datalist id="choices"></datalist>
 <div class="wide" id="cityField" hidden><label for="city">Em qual cidade você presta seus serviços?</label><input id="city" list="cities" autocomplete="off" placeholder="Digite a cidade e selecione na lista"><datalist id="cities"></datalist><div class="hint">Se atende online, informe a cidade da sua base de trabalho.</div></div>
+<div class="wide" id="abaiaraField" hidden>
+<label for="abaiaraReg">Você tem cadastro regular de autônomo na Prefeitura de Abaiara?</label>
+<select id="abaiaraReg" disabled><option value="">Selecione</option><option value="yes">Sim</option><option value="no">Não</option><option value="unknown">Não sei</option></select>
+<div class="hint">É o cadastro municipal para prestar serviços em seu nome. Se tiver dúvida, escolha “Não sei” para comparar os dois valores de ISS.</div>
+</div>
 <div id="billing" hidden><label for="rev">Valor médio mensal dos serviços (R$)</label><input id="rev" type="text" inputmode="numeric" autocomplete="off" required placeholder="0,00"><div class="hint">Informe o valor bruto dos serviços, sem incluir salário ou impostos cobrados à parte. Digite também os centavos.</div></div>
 <div class="wide period" id="additional" hidden><h2>Outras atividades</h2><p>Informe cada serviço separadamente, considerando 12 meses de trabalho. Deixe de fora impostos cobrados à parte e valores que já informou.</p><div id="more"></div><button class="secondary" id="add" type="button">+ Adicionar outra atividade</button></div><div id="employment" hidden><label for="clt">Também recebe salário com carteira assinada?</label><select required id="clt"><option value="">Selecione</option><option>Não</option><option>Sim</option></select></div>
 <div id="pay" hidden><label for="salary">Salário bruto mensal (R$)</label><input id="salary" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00"></div>
@@ -292,7 +297,23 @@ function localTax(jobs,rev){
  const level=/^(advogado|medico|dentista|psicologo|contador|fisioterapeuta|enfermeiro|nutricionista|arquiteto|engenheiro|veterinario|fonoaudiologo|terapeuta ocupacional|personal trainer|biomedico|farmaceutico|assistente social)$/.test(job)?1:/^tecnico (em|de) /.test(job)?2:/^(manicure|pedicure|cabeleireiro|barbeiro|diarista|costureiro|maquiador)$/.test(job)?3:0
  let annual=0,operation=0,pending=true,conditional=false,source='',ref=''
  const link=(href,label)=>'<a target="_blank" rel="noopener" href="'+href+'">'+label+'</a>'
- if(rate&&level&&jobs.length===1){
+ if(city==='Abaiara / CE'&&jobs.length===1&&level){
+ // Lei 500/2021, arts. 101 e 103, anexo I. UFIRM em centavos do Decreto 08/2025.
+ const law=link('https://abaiara.ce.gov.br/leis_municipais_site/lei-n-500-2021/','Código Tributário de Abaiara')
+ const unitSource=link('https://www.diariomunicipal.com.br/aprece/download/edicao/5A98E55F#page=1','Decreto 08/2025')
+ const reg=job==='advogado'?v('abaiaraReg'):'assumed'
+ const fixed=[0,100,50,25][level],variable=round(rev*5/100)
+ const unregistered=reg==='no'
+ operation=unregistered?variable:0
+ annual=unregistered?operation*12:fixed*254
+ pending=false
+ conditional=!unregistered
+ ref=unregistered?'Advocacia sem cadastro regular, 5% sobre o serviço':
+ (reg==='yes'?'Cadastro regular':reg==='unknown'?'Cadastro não confirmado, simulamos com inscrição':'Presumimos cadastro regular')+' · '+fixed+' UFIRMs/ano a R$ 2,54 (2025). Valor de 2027 ainda não confirmado'
+ source=law+' · arts. 101 e 103. '+(unregistered?'Tabela A, item 17.13. O ISS sobre o preço é excluído da base de IBS e CBS.':'Tabela B, trabalho pessoal pelo ano inteiro. '+unitSource+' · '+money(annual)+' por ano, dividido por 12.')
+ const label=money(annual/12)+'/mês',message='ISS do autônomo em Abaiara / CE — '+label+' · '+ref
+ return {annual,operation,pending,conditional,message,source,label,ref,abaiara:true,alternative:reg==='unknown'?variable:null}
+ }else if(rate&&level&&jobs.length===1){
  const [unit,,, ,year,law,decree]=rate
  annual=unit*rate[level]
  pending=false
@@ -318,6 +339,9 @@ function refresh(){
  toggleGroup('once',p==='once')
  el('finish').min=v('start')||'2027-01-01'
  toggleGroup('cityField',regular);toggleGroup('billing',regular)
+ const askAbaiara=p==='regular'&&chosenCity()==='Abaiara / CE'&&norm(occupation().name)==='advogado'
+ toggleGroup('abaiaraField',askAbaiara)
+ if(!askAbaiara)el('abaiaraReg').value=''
  el('billing').querySelector('label').textContent=p==='mixed'?'Média mensal da primeira atividade (R$)':'Valor médio mensal dos serviços (R$)'
  toggleGroup('additional',p==='mixed')
  for(const row of rows()){
@@ -561,9 +585,12 @@ function clientReport(answer,detail,data){
  'IRPF da atividade '+money(pfIr/12)+' | Honorários '+money(pfFee))
  const levy=k=>money(levies.reduce((s,x)=>s+x[k],0))
  lines.push('IBS '+levy('ibs')+' | CBS '+levy('cbs')+(indirect?(extra?' cobrados por fora':' reservados da receita')+preset('charge'):''))
- lines.push(m.pending?'ISS a confirmar, fora do saldo':'ISS '+m.label+' | '+(m.operation?'Hipótese de 3% sobre o preço':money(m.annual)+'/ano, '+m.ref.toLowerCase()))
+ if(m.abaiara)lines.push('ISS '+m.label+' | '+money(m.annual)+'/ano · '+m.ref)
+ else lines.push(m.pending?'ISS a confirmar, fora do saldo':'ISS '+m.label+' | '+(m.operation?'Hipótese de 3% sobre o preço':money(m.annual)+'/ano, '+m.ref.toLowerCase()))
  lines.push('*Saldo PF '+money(pfNet/12)+'/mês* | '+money(pfNet)+'/ano')
- if(m.conditional)lines.push('Sem ISS — '+money(zeroNet/12)+'/mês')
+ if(m.alternateText)lines.push(m.alternateText)
+ if(data.planNote)lines.push(data.planNote)
+ if(m.conditional&&!m.abaiara)lines.push('Sem ISS — '+money(zeroNet/12)+'/mês')
  lines.push('','*Simples Nacional por mês*',
  'Um sócio, sem empregados. Pró-labore '+money(pro)+(cat==='R'?' | Pró-labore/receita '+pct(ratio):''),
  'INSS '+money(pjIns)+' | IRPF adicional '+money(pjIr/12)+' | Honorários '+money(pjFee))
@@ -646,6 +673,17 @@ function renderOffer(data){
  }
  tip=m.pending?'O saldo do autônomo ainda não desconta o ISS de '+chosenCity()+'.':'ISS do autônomo estimado em '+money(m.annual/12)+'/mês'+(m.operation?' (hipótese de 3%).':' ('+m.ref.toLowerCase()+').')+(sureCompany?' Mesmo sem ISS, a empresa fica à frente por '+spread+money(min-before)+' por mês.':'')
  }
+ if(m.abaiara){
+ tip='ISS do autônomo incluído · '+m.label+'. '+m.ref+'.'
+ if(m.alternateText){
+ tip+=' '+m.alternateText
+ if(Math.sign(m.altNet-min)!==Math.sign(pf-min)){
+ mark=''
+ heading='O cadastro municipal muda a escolha'
+ subtitle='Com cadastro regular, o saldo do autônomo é de '+money(pf)+'/mês. Sem cadastro, é de '+money(m.altNet)+'/mês.'
+ }
+ }
+ }
  if(choices.some(x=>x.high)){
  heading='Saldo antes do ajuste anual de altas rendas'
  subtitle='O imposto anual sobre altas rendas pode mudar a escolha.'
@@ -669,7 +707,7 @@ function renderOffer(data){
  function nanoLabel(){return no?'Autônomo sem CNPJ técnico':'Autônomo com CNPJ técnico'}
  const value=business?range:money(pf)
  const other=business?'Autônomo'+(m.pending?' antes do ISS':''):'Empresa no Simples'
- const award=partial?'Maior saldo antes do ISS':'Melhor opção nesta simulação'
+ const award=partial?'Maior saldo antes do ISS':m.abaiara&&solo?'Maior saldo com INSS do autônomo de '+(plan?'11% do mínimo':'20%'):'Melhor opção nesta simulação'
  const icon=partial?'':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.8 12.2l3.5 3.6 7-7.6" stroke="#272117" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
  const caption=partial?'O ISS do autônomo pode mudar a escolha. '+subtitle:subtitle
  const format=t=>t.split(' a ').map(x=>'<span>'+x+'</span>').join(' a ')
@@ -691,6 +729,16 @@ function renderOffer(data){
 
 
  if(solo){
+ if(m.abaiara&&!plan&&!limited&&!multi&&key==='pj'){
+ const reduced=round(minimum*11/100)
+ const altIR=yearly(rev*12,reduced*12,data.dep).tax
+ const altPF=monthly(pfNet+12*(pfIns-reduced)+pfIr-altIR)
+ if(altPF>max){
+ const note='Se puder optar pelo INSS de 11% do mínimo, o saldo como autônomo sobe para '+money(altPF)+'/mês e supera o da empresa. Essa opção tem restrições previdenciárias.'
+ html+='<p class="footnote">'+note+'</p>'
+ data.planNote=note
+ }
+ }
  html+='<div class="plan"><span>INSS do autônomo · '+(plan?'11% do mínimo':'plano normal')+'</span><button type="button" class="secondary" id="swap">'+(plan?'Usar plano normal':'Simular INSS de 11%')+'</button></div>'
  if(plan)html+='<p class="footnote">O plano de 11% do mínimo exige trabalho por conta própria sem vínculo com empresa nessa atividade. Alguns direitos dependem de complementação.</p>'
 
@@ -773,6 +821,12 @@ function compare(rev,annual,title,info,why){
  const zeroNet=pfNet+municipal.annual-(extra?0:12*(noISS-indirect))
  const caution=!nano&&jobs.some(j=>/^(terapeuta ocupacional|corretor de imoveis|professor particular)$/.test(norm(j.name)))
  const note=annual>360000000?'Receita acima de R$ 3,6 milhões. O cálculo automático não cobre o sublimite e a tributação municipal separada.':transport?'Transporte e entregas exigem bases específicas. A regra de 25% do nanoempreendedor não foi usada para calcular IRPF.':pending?'Conclua a verificação da dispensa antes de comparar os tributos.':''
+ if(municipal.alternative!=null){
+ const iss=municipal.alternative,altTax=consumption(jobs[0].name,rev-iss,nano).total
+ const balance=pfNet+municipal.annual-12*(iss+(v('charge')==='extra'?0:altTax-indirect))
+ municipal.altNet=round(balance/12)
+ municipal.alternateText='Sem cadastro regular, o ISS seria de 5% ('+money(iss)+'/mês), com IBS e CBS de '+money(altTax)+' e saldo de '+money(balance/12)+'/mês como autônomo.'
+ }
  const choices=[]
  function present(reason){
  renderOffer({target,rev,title,info,pfIns,pfIr,pjIns,pjIr,exp,cost,pfFee,pjFee,municipal,indirect,extra,pfNet,plan,solo,choices,reason,zeroNet,why,caution,biz,dep,sal,emp,pf,pj,only,levies,pro,cat,ratio})
